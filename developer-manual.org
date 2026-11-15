@@ -3746,6 +3746,12 @@ interpreting the Lua configuration for production. This is important because as
 a matter of principle, the test and production environments should never have
 any overlap.
 
+The real environment variables are checked against ~Config.view_params_types~
+too. An optional variable that is set to the empty string counts as absent: it
+skips the type check and doesn't reach the config. A shell can then always pass
+a variable such as the last command's duration, even when it has no value to
+give, and the config just sees ~nil~.
+
 #+name: melbyd_lua_config_validation
 #+begin_src elixir
 import Cachex.Spec
@@ -3893,8 +3899,14 @@ defmodule Melbyd.LuaConfigValidation do
     if errors == [] do
       # Reduce the env_vars map to only include the env_vars listed in
       # view_params_types, so that the config can't depend on env vars that it
-      # didn't declare (and that its view tests therefore don't cover).
-      env_vars_reduced = Map.take(env_vars, Map.keys(view_params_types["env"]))
+      # didn't declare (and that its view tests therefore don't cover). Also
+      # drop optional env vars that are set to the empty string, so that the
+      # config sees them as nil, the same as if they weren't set at all. (A
+      # required env var can't be empty here, because that is an error above.)
+      env_vars_reduced =
+        env_vars
+        |> Map.take(Map.keys(view_params_types["env"]))
+        |> Map.reject(fn {_name, val} -> val == "" end)
 
       {:ok, env_vars_reduced}
     else
@@ -3944,6 +3956,11 @@ defmodule Melbyd.LuaConfigValidation do
               :ok
             end
 
+          # An optional env var set to the empty string counts as absent, so
+          # there is no value to check the type of.
+          :absent ->
+            :ok
+
           e ->
             {:error, "urecognized error #{inspect(e)}"}
         end
@@ -3958,7 +3975,11 @@ defmodule Melbyd.LuaConfigValidation do
         :ok
       end
     else
-      :ok
+      if String.length(val) == 0 do
+        :absent
+      else
+        :ok
+      end
     end
   end
 
@@ -5938,6 +5959,30 @@ defmodule MelbydTest do
              Melbyd.LuaConfigValidation.enforce_view_params_types(
                view_params_types,
                %{"PWD" => "/a", "SECRET" => "hunter2"}
+             )
+  end
+
+  # A shell may send an optional env var with an empty value (e.g. the duration
+  # of the last command, when there was no last command). That must count as
+  # absent rather than fail the type check.
+  test "treat an empty optional env var as absent" do
+    view_params_types = %{
+      "env" => %{
+        "PWD" => [{1, "required"}, {2, "path"}],
+        "DURATION" => [{1, "optional"}, {2, "uint"}]
+      }
+    }
+
+    assert {:ok, %{"PWD" => "/a"}} ==
+             Melbyd.LuaConfigValidation.enforce_view_params_types(
+               view_params_types,
+               %{"PWD" => "/a", "DURATION" => ""}
+             )
+
+    assert {:error, _} =
+             Melbyd.LuaConfigValidation.enforce_view_params_types(
+               view_params_types,
+               %{"PWD" => "", "DURATION" => ""}
              )
   end
 

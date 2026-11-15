@@ -208,8 +208,14 @@ defmodule Melbyd.LuaConfigValidation do
     if errors == [] do
       # Reduce the env_vars map to only include the env_vars listed in
       # view_params_types, so that the config can't depend on env vars that it
-      # didn't declare (and that its view tests therefore don't cover).
-      env_vars_reduced = Map.take(env_vars, Map.keys(view_params_types["env"]))
+      # didn't declare (and that its view tests therefore don't cover). Also
+      # drop optional env vars that are set to the empty string, so that the
+      # config sees them as nil, the same as if they weren't set at all. (A
+      # required env var can't be empty here, because that is an error above.)
+      env_vars_reduced =
+        env_vars
+        |> Map.take(Map.keys(view_params_types["env"]))
+        |> Map.reject(fn {_name, val} -> val == "" end)
 
       {:ok, env_vars_reduced}
     else
@@ -259,6 +265,11 @@ defmodule Melbyd.LuaConfigValidation do
               :ok
             end
 
+          # An optional env var set to the empty string counts as absent, so
+          # there is no value to check the type of.
+          :absent ->
+            :ok
+
           e ->
             {:error, "urecognized error #{inspect(e)}"}
         end
@@ -273,7 +284,11 @@ defmodule Melbyd.LuaConfigValidation do
         :ok
       end
     else
-      :ok
+      if String.length(val) == 0 do
+        :absent
+      else
+        :ok
+      end
     end
   end
 

@@ -250,6 +250,30 @@ defmodule MelbydTest do
              )
   end
 
+  # A shell may send an optional env var with an empty value (e.g. the duration
+  # of the last command, when there was no last command). That must count as
+  # absent rather than fail the type check.
+  test "treat an empty optional env var as absent" do
+    view_params_types = %{
+      "env" => %{
+        "PWD" => [{1, "required"}, {2, "path"}],
+        "DURATION" => [{1, "optional"}, {2, "uint"}]
+      }
+    }
+
+    assert {:ok, %{"PWD" => "/a"}} ==
+             Melbyd.LuaConfigValidation.enforce_view_params_types(
+               view_params_types,
+               %{"PWD" => "/a", "DURATION" => ""}
+             )
+
+    assert {:error, _} =
+             Melbyd.LuaConfigValidation.enforce_view_params_types(
+               view_params_types,
+               %{"PWD" => "", "DURATION" => ""}
+             )
+  end
+
   # Write a small Lua config (config.lua) into the given directory, which
   # requires a module (Part.lua) from the same directory. The config's only view
   # test expects the output to contain "hello", so the config fails validation
