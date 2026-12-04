@@ -120,8 +120,12 @@ in
     # Fail the build if a module that other code calls is missing from "files"
     # above (see the prose above this block).
     compileFlags = [ "--warnings-as-errors" ];
-    # Read by Melbyd.Version.Service at compile time.
-    MELBY_GIT_REV = gitRev;
+    env = {
+      # Read by Melbyd.Version.Service at compile time.
+      MELBY_GIT_REV = gitRev;
+      LOCALE_ARCHIVE = pkgs.lib.optionalString pkgs.stdenv.isLinux
+        "${pkgs.glibcLocales}/lib/locale/locale-archive";
+    };
     buildInputs = [
       pkgs.rust-bin.stable.latest.default
       pkgs.rust-analyzer
@@ -133,8 +137,6 @@ in
     nativeBuildInputs = [ pkgs.makeWrapper ];
     # Note that mixRelease already sets LANG to C.UTF-8 (so that Elixir does
     # not complain about using "latin1" encoding).
-    LOCALE_ARCHIVE = pkgs.lib.optional pkgs.stdenv.isLinux
-      "${pkgs.glibcLocales}/lib/locale/locale-archive";
 
     # Install our Rust NIF shared object that was already compiled in a separate
     # Nix package we made (called "melby-nifs"). This is required for Rustler to
