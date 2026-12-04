@@ -850,12 +850,9 @@ defmodule Melbyd.StandardResource do
         end
 
         # If we have an associated parser function, use it to help construct the
-        # final ID format. Otherwise (or if it errors out due to an invalid
-        # input), just use the output we got from above.
-        parsed_resource_id =
-          if parser_func != nil do
-            parser_func.([stdout_trimmed]) |> Kernel.hd()
-          end
+        # final ID format. Otherwise parser_func is the identity function, so we
+        # just use the output we got from above.
+        parsed_resource_id = parser_func.([stdout_trimmed]) |> Kernel.hd()
 
         resource_id =
           if parsed_resource_id != nil && String.trim(parsed_resource_id) != "" do

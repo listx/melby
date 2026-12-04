@@ -228,7 +228,6 @@ defmodule Melbyd.LuaVmCache do
     else
       {:error, reason} when is_binary(reason) -> {:error, reason, known_files}
       {:error, reason} -> {:error, inspect(reason), known_files}
-      err -> {:error, inspect(err), known_files}
     end
   end
 
