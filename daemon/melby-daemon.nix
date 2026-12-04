@@ -11,7 +11,9 @@ let
   systemdAvailable = pkgs.lib.meta.availableOn
     pkgs.stdenv.hostPlatform
     pkgs.systemd;
-  packages = pkgs.beam.packagesWith pkgs.beam.interpreters.erlang_28;
+  packages = pkgs.beam29Packages.overrideScope (final: prev: {
+    elixir = final.elixir_1_20;
+  });
   mixFodDeps = packages.fetchMixDeps {
     pname = "mix-deps-${pname}";
     inherit src version;
@@ -19,7 +21,7 @@ let
   };
   mixNixDeps = import ./mix.nix {
     lib = pkgs.lib;
-    beamPackages = pkgs.beamPackages;
+    beamPackages = packages;
   };
   pname = "melby-daemon";
   version = "0-dev";

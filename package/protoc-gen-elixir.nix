@@ -1,7 +1,9 @@
 { sources ? import ./nix/sources.nix
 , pkgs ? import sources.nixpkgs {} }:
 let
-  packages = pkgs.beam.packagesWith pkgs.beam.interpreters.erlang_28;
+  packages = pkgs.beam29Packages.overrideScope (final: prev: {
+    elixir = final.elixir_1_20;
+  });
   mixFodDeps = packages.fetchMixDeps {
     pname = "mix-deps-${pname}";
     inherit src version;

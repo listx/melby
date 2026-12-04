@@ -44,6 +44,10 @@ let
     submodules = true;
   };
   lilacPkg = import "${lilacSrc}/nix/release.nix" { rev = lilacSrc.rev; };
+
+  beamPackages = pkgs.beam29Packages.overrideScope (final: prev: {
+    elixir = final.elixir_1_20;
+  });
 in
 
 # This is our development shell.
@@ -54,8 +58,8 @@ pkgs.mkShell ({
     pkgs.rust-analyzer
 
     # Elixir
-    pkgs.beam.packages.erlang_28.elixir
-    pkgs.beam.packages.erlang_28.erlang # erl, escript
+    beamPackages.elixir
+    beamPackages.erlang # erl, escript
     pkgs.mix2nix
 
     # gRPC and Protocol Buffers

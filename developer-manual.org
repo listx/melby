@@ -296,7 +296,10 @@ environments.
 
 **** Elixir
 
-We use Elixir 1.18 on Erlang/OTP 28.
+We use Elixir 1.20 on Erlang/OTP 29. Nixpkgs builds each OTP release's package
+set (such as ~beam29Packages~) with a default Elixir that may be older than the
+newest one that release supports, so every Nix file that builds Elixir code
+overrides ~elixir~ in that set with ~overrideScope~.
 
 **** Rust
 
@@ -419,6 +422,10 @@ let
     submodules = true;
   };
   lilacPkg = import "${lilacSrc}/nix/release.nix" { rev = lilacSrc.rev; };
+
+  beamPackages = pkgs.beam29Packages.overrideScope (final: prev: {
+    elixir = final.elixir_1_20;
+  });
 in
 
 # This is our development shell.
@@ -429,8 +436,8 @@ pkgs.mkShell ({
     pkgs.rust-analyzer
 
     # Elixir
-    pkgs.beam.packages.erlang_28.elixir
-    pkgs.beam.packages.erlang_28.erlang # erl, escript
+    beamPackages.elixir
+    beamPackages.erlang # erl, escript
     pkgs.mix2nix
 
     # gRPC and Protocol Buffers
@@ -7799,7 +7806,7 @@ defmodule Melbyd.MixProject do
     [
       app: :melbyd,
       version: "0.1.0",
-      elixir: "~> 1.18",
+      elixir: "~> 1.20",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases()
@@ -7820,7 +7827,7 @@ defmodule Melbyd.MixProject do
 
   defp aliases do
     [
-      test: ["cmd cd lib/melbyd/nifs && make test", "test"]
+      test: ["cmd --cd lib/melbyd/nifs make test", "test"]
     ]
   end
 
@@ -7883,7 +7890,9 @@ working =nix-shell= where we can generate Elixir code from =*.proto= files.
 { sources ? import ./nix/sources.nix
 , pkgs ? import sources.nixpkgs {} }:
 let
-  packages = pkgs.beam.packagesWith pkgs.beam.interpreters.erlang_28;
+  packages = pkgs.beam29Packages.overrideScope (final: prev: {
+    elixir = final.elixir_1_20;
+  });
   mixFodDeps = packages.fetchMixDeps {
     pname = "mix-deps-${pname}";
     inherit src version;
@@ -7939,7 +7948,9 @@ let
   systemdAvailable = pkgs.lib.meta.availableOn
     pkgs.stdenv.hostPlatform
     pkgs.systemd;
-  packages = pkgs.beam.packagesWith pkgs.beam.interpreters.erlang_28;
+  packages = pkgs.beam29Packages.overrideScope (final: prev: {
+    elixir = final.elixir_1_20;
+  });
   mixFodDeps = packages.fetchMixDeps {
     pname = "mix-deps-${pname}";
     inherit src version;
@@ -7947,7 +7958,7 @@ let
   };
   mixNixDeps = import ./mix.nix {
     lib = pkgs.lib;
-    beamPackages = pkgs.beamPackages;
+    beamPackages = packages;
   };
   pname = "melby-daemon";
   version = "0-dev";

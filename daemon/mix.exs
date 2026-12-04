@@ -5,7 +5,7 @@ defmodule Melbyd.MixProject do
     [
       app: :melbyd,
       version: "0.1.0",
-      elixir: "~> 1.18",
+      elixir: "~> 1.20",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases()
@@ -26,7 +26,7 @@ defmodule Melbyd.MixProject do
 
   defp aliases do
     [
-      test: ["cmd cd lib/melbyd/nifs && make test", "test"]
+      test: ["cmd --cd lib/melbyd/nifs make test", "test"]
     ]
   end
 
