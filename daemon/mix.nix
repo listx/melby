@@ -36,12 +36,12 @@ let
 
     cowboy = buildErlangMk rec {
       name = "cowboy";
-      version = "2.20.0";
+      version = "2.21.0";
 
       src = fetchHex {
         pkg = "cowboy";
         version = "${version}";
-        sha256 = "a0be47464a2887f71c061ce90723dc17441c9b81ba9569cd9b596eb0367d1edd";
+        sha256 = "90b4d6fe91806054538349dbeabcac86315a3fdaec4eb491f5445259668398f6";
       };
 
       beamDeps = [ cowlib ranch ];
@@ -49,12 +49,12 @@ let
 
     cowlib = buildRebar3 rec {
       name = "cowlib";
-      version = "2.21.0";
+      version = "2.22.0";
 
       src = fetchHex {
         pkg = "cowlib";
         version = "${version}";
-        sha256 = "0960248773762a5319b3c17285028bc76f54f58ef0f9451367401bdf67b46274";
+        sha256 = "b1ea5995d8f1ab5086ae7afe710c2075c7872c7e1acaf45dd0db7595e900c0fc";
       };
 
       beamDeps = [];
@@ -140,12 +140,12 @@ let
 
     gettext = buildMix rec {
       name = "gettext";
-      version = "1.0.2";
+      version = "1.1.0";
 
       src = fetchHex {
         pkg = "gettext";
         version = "${version}";
-        sha256 = "eab805501886802071ad290714515c8c4a17196ea76e5afc9d06ca85fb1bfeb3";
+        sha256 = "c118a7102ce83e59de843f08ac1682e9290428e4135cd09fd97afc53932fc7c4";
       };
 
       beamDeps = [ expo ];
@@ -179,12 +179,12 @@ let
 
     grpc = buildMix rec {
       name = "grpc";
-      version = "1.0.6";
+      version = "1.1.0";
 
       src = fetchHex {
         pkg = "grpc";
         version = "${version}";
-        sha256 = "06fec9d757a87cc2cacda6f3a8f5bb7223dc9a3ae38e6b464db0971d820c987d";
+        sha256 = "674eae2525d6b59208a4ec0c87a3014d6f3c59ea039f147c076f1994d250969a";
       };
 
       beamDeps = [ grpc_core ];
@@ -192,12 +192,12 @@ let
 
     grpc_core = buildMix rec {
       name = "grpc_core";
-      version = "1.0.6";
+      version = "1.1.0";
 
       src = fetchHex {
         pkg = "grpc_core";
         version = "${version}";
-        sha256 = "06fba8299410520901a3a7971253fb86834feeb149310b1b380cd4ca31f64090";
+        sha256 = "93ac762529f48b3496359f800df76bfa1c56ecfbe6aadf214b040a0ac98abac1";
       };
 
       beamDeps = [ googleapis jason protobuf telemetry ];
@@ -205,12 +205,12 @@ let
 
     grpc_server = buildMix rec {
       name = "grpc_server";
-      version = "1.0.6";
+      version = "1.1.0";
 
       src = fetchHex {
         pkg = "grpc_server";
         version = "${version}";
-        sha256 = "acf9047321d8e52b41bf8ad681d9d9512a268f7c0eac18c5b9ed5b9a923f21a8";
+        sha256 = "4d866022a1b75c41c15f05fa99333cc8be58f5a421a50009ec0e1253b1d00f9d";
       };
 
       beamDeps = [ cowboy cowlib flow grpc_core protobuf ];
@@ -283,12 +283,12 @@ let
 
     ranch = buildRebar3 rec {
       name = "ranch";
-      version = "2.3.0";
+      version = "2.4.0";
 
       src = fetchHex {
         pkg = "ranch";
         version = "${version}";
-        sha256 = "6168ec49409d982f7cfbd83dd083144f6cbe67caa4036551d2f0a3ad67c9d023";
+        sha256 = "64d98b8c61d39b7b9a2e2cf92ae659b8623a69766f415ae13dc726864ec04ab9";
       };
 
       beamDeps = [];
@@ -322,12 +322,12 @@ let
 
     telemetry = buildRebar3 rec {
       name = "telemetry";
-      version = "1.4.2";
+      version = "1.4.3";
 
       src = fetchHex {
         pkg = "telemetry";
         version = "${version}";
-        sha256 = "928f6495066506077862c0d1646609eed891a4326bee3126ba54b60af61febb1";
+        sha256 = "17a63581cf2e832a238287f5fe6811e8ca1f333249f1376ad653164a3c4770d4";
       };
 
       beamDeps = [];

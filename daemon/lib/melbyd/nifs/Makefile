@@ -1,2 +1,2 @@
 test:
-	cargo test
+	cargo test --no-default-features

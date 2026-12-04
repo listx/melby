@@ -8308,10 +8308,15 @@ rustler::init!("Elixir.Melbyd.Nifs");
 
 ***** Makefile
 
+The unit tests only exercise plain Rust code, so we build them without the
+~elixir_support~ feature. With it, Rustler (since 0.39) makes the test binary
+link against the ~enif_*~ functions of the NIF API, which only exist inside a
+running BEAM, and linking fails with "undefined symbol" errors.
+
 #+header: :tangle daemon/lib/melbyd/nifs/Makefile
 #+begin_src makefile
 test:
-	cargo test
+	cargo test --no-default-features
 #+end_src
 
 ***** Cargo
@@ -8334,7 +8339,7 @@ csscolorparser = "0.9"
 envsubst = "0.2.1"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-rustler = { version = "0.38", optional = true }
+rustler = { version = "0.39", optional = true }
 
 [features]
 default = ["elixir_support"]
