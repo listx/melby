@@ -1151,9 +1151,19 @@ let
       oxalica-rust-overlay
     ];
   };
+  src = pkgs.lib.fileset.toSource {
+    root = ./.;
+    fileset = pkgs.lib.fileset.unions [
+      ./Cargo.toml
+      ./Cargo.lock
+      ./build.rs
+      ./proto
+      ./src
+    ];
+  };
 in
   naersk.buildPackage {
-    src = ./.;
+    inherit src;
     copyBins = true;
     copyTarget = false;
     # See https://pyo3.rs/v0.14.2/building_and_distribution.html#macos (by way
@@ -1171,6 +1181,12 @@ in
     };
   }
 #+end_src
+
+We list the files that make up ~src~ instead of using the whole directory,
+because Nix copies everything in ~src~ into its store. In a development checkout,
+the directory also has Cargo's ~target~ folder, which can take up several
+gigabytes. If the build needs a new file outside of ~proto~ and ~src~, we have to
+add it to this list.
 
 * melbyd
 

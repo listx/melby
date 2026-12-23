@@ -13,9 +13,19 @@ let
       oxalica-rust-overlay
     ];
   };
+  src = pkgs.lib.fileset.toSource {
+    root = ./.;
+    fileset = pkgs.lib.fileset.unions [
+      ./Cargo.toml
+      ./Cargo.lock
+      ./build.rs
+      ./proto
+      ./src
+    ];
+  };
 in
   naersk.buildPackage {
-    src = ./.;
+    inherit src;
     copyBins = true;
     copyTarget = false;
     # See https://pyo3.rs/v0.14.2/building_and_distribution.html#macos (by way
