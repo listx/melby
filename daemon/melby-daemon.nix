@@ -127,7 +127,7 @@ in
         "${pkgs.glibcLocales}/lib/locale/locale-archive";
     };
     buildInputs = [
-      pkgs.rust-bin.stable.latest.default
+      pkgs.rust-bin.stable.latest.minimal
       pkgs.rust-analyzer
       melby.melby-nifs
     ]
