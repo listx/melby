@@ -432,7 +432,9 @@ in
 pkgs.mkShell ({
   buildInputs = [
     # Rust
-    pkgs.rust-bin.stable.latest.default
+    (pkgs.rust-bin.stable.latest.minimal.override {
+      extensions = [ "rustfmt" "clippy" "rust-src" ];
+    })
     pkgs.rust-analyzer
 
     # Elixir
@@ -484,6 +486,12 @@ pkgs.mkShell ({
     "${pkgs.glibcLocales}/lib/locale/locale-archive";
 } // darwin-cargo-build-rustflags)
 #+end_src
+
+For Rust, we start from the ~minimal~ profile and add only the components that
+we use. The ~default~ profile would also bring in ~rust-docs~, which takes up
+about 0.7 GB in the Nix store. We don't need a local copy of the Rust
+documentation because it's also available online. We add ~rust-src~ because
+~rust-analyzer~ reads the source code of the standard library.
 
 ** Packaging
 

@@ -54,7 +54,9 @@ in
 pkgs.mkShell ({
   buildInputs = [
     # Rust
-    pkgs.rust-bin.stable.latest.default
+    (pkgs.rust-bin.stable.latest.minimal.override {
+      extensions = [ "rustfmt" "clippy" "rust-src" ];
+    })
     pkgs.rust-analyzer
 
     # Elixir
